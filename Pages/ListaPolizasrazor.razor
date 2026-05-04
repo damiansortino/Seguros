@@ -1,0 +1,84 @@
+﻿@page "/polizas"
+@using Seguros.Shared
+@inject HttpClient Http
+
+<PageTitle>Gestión de Pólizas</PageTitle>
+
+<div class="container mt-4">
+    <h3>Nueva Póliza</h3>
+    
+    <div class="card p-3 mb-4">
+        <EditForm Model="@nuevaPoliza" OnValidSubmit="GuardarPoliza">
+            <div class="row">
+                <div class="col-md-3">
+                    <input class="form-control" @bind="nuevaPoliza.Numero" placeholder="N° Póliza" required />
+                </div>
+                <div class="col-md-4">
+                    <input class="form-control" @bind="nuevaPoliza.Cliente.Apellido" placeholder="Nombre del Asegurado" required />
+                </div>
+                <div class="col-md-3">
+                    <input type="number" step="0.01" class="form-control" @bind="nuevaPoliza.Prima" placeholder="Prima ($)" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Guardar</button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+
+    <h3>Pólizas en Azure</h3>
+
+    @if (polizas == null)
+    {
+        <div class="spinner-border text-primary" role="status"></div>
+    }
+    else
+    {
+        <table class="table table-striped border">
+            <thead class="table-dark">
+                <tr>
+                    <th>Número</th>
+                    <th>Asegurado</th>
+                    <th>Prima</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in polizas)
+                {
+                    <tr>
+                        <td>@p.Numero</td>
+                        <td>@p.Cliente.Apellido</td>
+                        <td>@p.Prima.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private List<Poliza>? polizas;
+    private Poliza nuevaPoliza = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPolizas();
+    }
+
+    private async Task CargarPolizas()
+    {
+        polizas = await Http.GetFromJsonAsync<List<Poliza>>("api/polizas");
+    }
+
+    private async Task GuardarPoliza()
+    {
+        // Envía la nueva póliza a la API
+        var response = await Http.PostAsJsonAsync("api/polizas", nuevaPoliza);
+
+        if (response.IsSuccessStatusCode)
+        {
+            nuevaPoliza = new Poliza(); // Limpia el formulario
+            await CargarPolizas();      // Refresca la tabla con el dato de Azure
+        }
+    }
+}

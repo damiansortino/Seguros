@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../Seguros.Api/Seguros.Api.csproj" />
+  <Project Path="../Seguros.Shared/Seguros.Shared.csproj" />
+  <Project Path="Seguros.csproj" />
+</Solution>
